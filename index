@@ -1,0 +1,30 @@
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('index')
+      .setTitle('PATLITE SAP-520PB-M')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// 📂 GoogleドライブからMP3のデータを安全に取得する関数
+function getSirenAudioData(fileName) {
+  // あなたが共有してくれたフォルダのIDです
+  const folderId = '1IrGSknFdcka3OfvjV1Nlnhy663iYzoxz';
+  
+  try {
+    const folder = DriveApp.getFolderById(folderId);
+    const files = folder.getFilesByName(fileName);
+    
+    if (files.hasNext()) {
+      const file = files.next();
+      const blob = file.getBlob();
+      const base64Data = Utilities.base64Encode(blob.getBytes());
+      const contentType = blob.getContentType();
+      
+      // HTML側でそのまま再生できるデータ形式（データURL）にして返します
+      return 'data:' + contentType + ';base64,' + base64Data;
+    } else {
+      return 'ファイルが見つかりません: ' + fileName;
+    }
+  } catch (e) {
+    return 'エラーが発生しました: ' + e.toString();
+  }
+}
